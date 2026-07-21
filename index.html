@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClipPulse AI - YouTube Video Clipper & AI Shorts Generator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .sub-hormozi {
+            font-family: 'Impact', sans-serif;
+            text-transform: uppercase;
+            color: #facc15;
+            text-shadow: 2px 2px 0px #000, -2px -2px 0px #000;
+        }
+        .sub-mrbeast {
+            font-family: 'Arial Black', sans-serif;
+            color: #ffffff;
+            text-shadow: 3px 3px 0px #000, -3px -3px 0px #000;
+        }
+        .sub-neon {
+            font-family: 'Courier New', monospace;
+            color: #06b6d4;
+            text-shadow: 0 0 10px #06b6d4;
+        }
+        .sub-minimal {
+            background: rgba(0, 0, 0, 0.75);
+            color: #ffffff;
+            padding: 4px 12px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-pink-500 flex items-center justify-center shadow-lg">
+                    <i class="fa-solid fa-bolt text-white text-lg"></i>
+                </div>
+                <span class="text-xl font-extrabold text-white">ClipPulse <span class="text-indigo-400">AI</span></span>
+            </div>
+            <button onclick="exportSRT()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                <i class="fa-solid fa-file-arrow-down mr-1"></i> Export Subtitle (.SRT)
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+        <!-- URL Input -->
+        <section class="glass-panel rounded-2xl p-6 text-center space-y-3">
+            <h1 class="text-2xl font-bold">Ubah Video YouTube Menjadi Klip Shorts Viral</h1>
+            <div class="max-w-2xl mx-auto flex gap-2">
+                <input type="text" id="youtubeUrl" value="https://www.youtube.com/watch?v=dQw4w9WgXcQ" 
+                       class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm">
+                <button onclick="processVideo()" class="bg-indigo-600 hover:bg-indigo-500 px-5 py-2.5 rounded-xl font-bold text-sm">Proses</button>
+            </div>
+        </section>
+
+        <!-- Player & Controls Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 space-y-4 glass-panel p-4 rounded-2xl">
+                <div class="aspect-video bg-black rounded-xl overflow-hidden border border-slate-800">
+                    <iframe id="ytPlayer" class="w-full h-full" src="https://www.youtube.com/embed/dQw4w9WgXcQ?enablejsapi=1"></iframe>
+                </div>
+                <div class="flex items-center justify-between text-xs bg-slate-900 p-3 rounded-xl border border-slate-800">
+                    <span>Mulai: <input type="number" id="startTime" value="15" onchange="updateClipRange()" class="w-16 bg-slate-950 border border-slate-700 px-2 py-1 rounded text-center">s</span>
+                    <span>Selesai: <input type="number" id="endTime" value="45" onchange="updateClipRange()" class="w-16 bg-slate-950 border border-slate-700 px-2 py-1 rounded text-center">s</span>
+                    <span id="timeRangeDisplay" class="font-mono text-indigo-400">00:15 - 00:45</span>
+                </div>
+            </div>
+
+            <!-- Preview Frame -->
+            <div class="lg:col-span-5 glass-panel p-4 rounded-2xl space-y-4 text-center">
+                <h3 class="text-sm font-bold">Preview Klip 9:16</h3>
+                <div class="flex justify-center">
+                    <div id="previewContainer" class="relative bg-slate-900 border border-slate-700 rounded-xl overflow-hidden flex items-center justify-center" style="width: 200px; height: 355px;">
+                        <img id="previewThumb" src="https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg" class="w-full aspect-video object-cover">
+                        <div class="absolute bottom-8 px-2">
+                            <span id="subtitlePreviewText" class="sub-hormozi text-xs">INGIN MEMBUAT KONTEN VIRAL?</span>
+                        </div>
+                    </div>
+                </div>
+                <input type="text" id="subTextInput" value="INGIN MEMBUAT KONTEN VIRAL?" oninput="updateSubText()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs">
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function extractVideoID(url) {
+            const match = url.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+        function processVideo() {
+            const id = extractVideoID(document.getElementById('youtubeUrl').value);
+            if(id) {
+                document.getElementById('ytPlayer').src = `https://www.youtube.com/embed/${id}`;
+                document.getElementById('previewThumb').src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+            }
+        }
+        function updateSubText() {
+            document.getElementById('subtitlePreviewText').innerText = document.getElementById('subTextInput').value;
+        }
+        function exportSRT() {
+            const s = document.getElementById('startTime').value;
+            const e = document.getElementById('endTime').value;
+            const txt = document.getElementById('subTextInput').value;
+            const blob = new Blob([`1\n00:00:${s},000 --> 00:00:${e},000\n${txt}\n`], {type: 'text/plain'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'subtitle.srt';
+            a.click();
+        }
+    </script>
+</body>
+</html>

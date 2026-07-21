@@ -1,0 +1,14 @@
+{
+  "name": "clippulse-ai",
+  "version": "1.0.0",
+  "description": "YouTube Video Clipper and AI Short-Form Generator Web Application",
+  "main": "index.html",
+  "scripts": {
+    "start": "serve .",
+    "build": "echo 'Static app - no build required'"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.2.1"
+  }
+}
